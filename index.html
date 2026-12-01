@@ -143,17 +143,24 @@
 
   /* Map */
   .map-wrap{overflow-x:auto;}
-  svg#map{width:100%;height:auto;display:block;min-width:640px;}
+  svg#map{width:100%;height:auto;display:block;min-width:960px;}
   .pt{cursor:pointer;}
-  .pt circle{stroke:var(--surface);stroke-width:1.5;transition:r .1s;}
-  .pt:hover circle, .pt.selected circle{stroke:var(--ink);stroke-width:2;}
-  .pt text{font-size:10.5px;fill:var(--ink-soft);pointer-events:none;}
-  .pt.dim{opacity:.22;}
+  .pt .mark{stroke:var(--surface);stroke-width:1.5;}
+  .pt:hover .mark, .pt.selected .mark{stroke:var(--ink);stroke-width:2;}
+  .pt text{font-size:11px;fill:var(--ink-soft);}
+  .pt.selected text{fill:var(--ink);font-weight:600;}
+  .pt.dim{opacity:.18;}
+  .leader{stroke:var(--ink-faint);stroke-width:.8;}
+  .range-line{stroke:var(--ink);stroke-width:2;opacity:.55;}
   .axis-label{font-size:11.5px;fill:var(--ink-faint);}
   .grid-line{stroke:var(--border);stroke-width:1;}
-  .quote-band{fill:var(--surface-2);}
-  .uhire-line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;}
-  .uhire-label{font-size:11px;fill:var(--ink);font-weight:600;}
+  .row-band{fill:var(--surface-2);opacity:.45;}
+  .side-band{fill:var(--surface-2);stroke:var(--border);}
+  .uhire-band{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 4;}
+  .uhire-mark{fill:var(--surface);stroke:var(--ink);stroke-width:2.5;}
+  .uhire-label{font-size:11.5px;fill:var(--ink);font-weight:600;}
+  .whitespace-note{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--tier2);background:var(--surface-2);font-size:13px;color:var(--ink-soft);}
+  .whitespace-note strong{color:var(--ink);}
 
   .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;color:var(--ink-soft);}
   .legend span{display:inline-flex;align-items:center;gap:6px;}
@@ -198,7 +205,8 @@
   .depth-dots{display:inline-flex;gap:2px;vertical-align:middle;}
   .depth-dots .d{width:7px;height:7px;border-radius:50%;background:var(--border);}
   .depth-dots .d.on{background:var(--accent);}
-  .price-cell{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .price-cell{font-variant-numeric:tabular-nums;}
+  .sub-cell{display:block;color:var(--ink-faint);font-size:11px;margin-top:2px;}
   .price-cell .model{display:block;color:var(--ink-faint);font-size:11px;margin-top:2px;}
   a.src-link{color:var(--accent);text-decoration:none;}
   a.src-link:hover{text-decoration:underline;}
@@ -211,7 +219,9 @@
   .detail-grid li{margin-bottom:4px;}
   .gap-item{color:var(--gap);}
   .diff-item{color:var(--good);}
-  .srcs{font-size:11.5px;color:var(--ink-faint);margin-top:10px;}
+  .srcs{font-size:11.5px;color:var(--ink-faint);margin-top:10px;overflow-wrap:anywhere;}
+  .uhire-card .facts{margin:0 0 10px;font-size:13px;}
+  .uhire-card .absence{margin:10px 0 0;font-size:12px;color:var(--ink-faint);}
 
   .uhire-card{
     border:1.5px dashed var(--ink);
@@ -237,13 +247,13 @@
     </div>
     <div class="meta">
       Data as of <strong>1 Dec 2026</strong><br>
-      15 players researched · public sources only
+      15 competitors researched · public sources only
     </div>
   </header>
 
   <section class="panel">
     <h2>Filters</h2>
-    <p class="hint">Filters apply to the map and the table together. Click a row or a point to see full detail.</p>
+    <p class="hint">Filters apply to the map and the table together; non-matching players are faded. A per-seat player matches a price band if any part of its published range falls in it. Click a row or a point to see full detail.</p>
     <div class="filters">
       <div class="filter-group">
         <span class="label">Tier</span>
@@ -252,6 +262,10 @@
       <div class="filter-group">
         <span class="label">Segment</span>
         <div class="pillrow" id="f-segment"></div>
+      </div>
+      <div class="filter-group">
+        <span class="label">Price band (USD)</span>
+        <div class="pillrow" id="f-price"></div>
       </div>
       <div class="filter-group">
         <span class="label">Feature</span>
@@ -263,14 +277,15 @@
 
   <section class="panel">
     <h2>Positioning map</h2>
-    <p class="hint">Price per seat/month (USD, midpoint of published range) against feature depth across Uhire's own workflow (sourcing → screening → interview scheduling → reporting → client portal). Quote-only players sit in the shaded right-hand band — no number is invented for them.</p>
-    <div class="map-wrap"><svg id="map" viewBox="0 0 980 440" role="img" aria-label="Positioning map of price versus feature depth"></svg></div>
+    <p class="hint">Vertical: feature depth 0–5 = how many of sourcing, screening, interview scheduling, reporting and client portal were found (a feature counts even if limited to a higher tier). Horizontal: midpoint of the published per-seat monthly price range in USD; select a point to see its full range. Flat-monthly and quote-only players sit in separate columns off the price scale, and Uhire (price not set) has its own column. Dots in the same row are the same depth; vertical offsets within a row only keep them apart. A missing feature means "not found on the pages checked", not proven absent.</p>
+    <div class="map-wrap"><svg id="map" viewBox="0 0 1120 540" role="img" aria-label="Positioning map of published price versus feature depth"></svg></div>
     <div class="legend" id="legend"></div>
+    <p class="whitespace-note"><strong>No white-space zone is highlighted: the data does not support one.</strong> At depth 4–5, published per-seat prices run from $0 to $215. Among vendors whose headline positioning names search firms (fit 3), the published prices come from only two, Recruit CRM and Recruiterflow, and start at $95; iSmartRecruit, also fit 3, is quote-only. Below $95, agency-focused generalists Manatal ($15–59) and Zoho Recruit ($0–90, client portal on the $90 Enterprise tier) are already at depth 5. Uhire scores 4, with no client portal. The sub-$95 gap among search-positioned vendors is therefore not evidence of unserved demand.</p>
   </section>
 
   <section class="panel">
     <h2>Uhire's portal, for comparison</h2>
-    <p class="hint">Not a competitor — the subject of the benchmark. Plotted on the map's depth axis only; price is the open question this deliverable feeds into.</p>
+    <p class="hint">Not a competitor — the subject of the benchmark. On the map it sits at its depth score in a separate column, because price is the open question this deliverable feeds into.</p>
     <div class="uhire-card" id="uhire-card"></div>
   </section>
 
@@ -286,6 +301,7 @@
             <th data-key="segment">Segment</th>
             <th data-key="price">Pricing</th>
             <th data-key="depth">Depth</th>
+            <th data-key="fit" title="Fit to specialist search, 0–3 (analyst judgement)">Search fit</th>
             <th data-key="gtm">GTM</th>
           </tr>
         </thead>
@@ -296,7 +312,8 @@
   </section>
 
   <footer>
-    Sources: vendor pricing pages, G2 and Capterra reviews, fetched and cited per player (see each row's detail).
+    Sources: vendor product, pricing and help pages, plus some third-party and review listings, cited per player (see each row's detail). Some review and third-party items could not be re-checked and are marked in the notes.
+    Feature tags and gaps come from a limited set of public pages: "not found" does not mean proven absent. Search fit is an analyst judgement: 3 headline positioning names executive/specialist search or search firms; 2 targets agencies/headhunters generally; 1 staffing/RPO among mainly other audiences; 0 not aimed at external recruiters.
     Uhire portal detail from the Uhire × IIM Indore Data Pack, 20 Nov 2026 (internal, NDA) — not reproduced here beyond feature summary.
     Built for Track 03, Portal Productisation.
   </footer>
@@ -304,20 +321,32 @@
 
 <script type="application/json" id="data">{
   "as_of": "2026-12-01",
+  "rubrics": {
+    "feature_depth": "Integer 0-5: how many of these five appear in a player's \"features\": sourcing, screening, interview-scheduling, reporting, client-portal. \"ai\" and \"bd-crm\" do not count. A tag counts even if it is limited to a higher or quote-only tier (see pricing notes and gaps). A missing tag means not found on the pages checked, not proven absent.",
+    "segment_fit": "Integer 0-3, fit to specialist search, judged from the recorded public positioning: 3 = headline positioning explicitly names executive/specialist search or search firms (an industry-menu entry alone does not count); 2 = targets agencies/headhunters generally; 1 = serves staffing/RPO among mainly other audiences; 0 = not aimed at external recruiters. This is an analyst judgement, not a vendor-published score."
+  },
+  "absence_note": "Feature tags and gaps come from a limited set of public pages. A missing tag or a \"not found\" gap does not prove the product lacks the feature.",
   "uhire": {
     "name": "Uhire portal (internal, unpriced)",
     "segment": "specialist search / boutique agency",
-    "feature_depth": 5,
-    "features": ["sourcing", "screening", "interview-scheduling", "reporting", "bd-crm"],
+    "feature_depth": 4,
+    "features": [
+      "sourcing",
+      "screening",
+      "interview-scheduling",
+      "reporting",
+      "bd-crm"
+    ],
     "notes": "No external client-facing portal yet (client tracker is email-based, confirmed via Oracle Recruiting Cloud for one client outside the portal). Pricing not yet determined — this is the open question the benchmark feeds.",
     "differentiators": [
-      "BD Prospects module: an internal sales CRM for the agency's own pipeline (prospecting, temperature, auto-cool, follow-up rhythm) — no Tier 1–3 competitor offers this for the agency's own business development",
-      "WhatsApp-native candidate journey: slot offers, reminders, nudges, auto-replies, all via Meta Cloud API (candidate automation currently off/test-only, staff chat live)",
-      "Telegram escalation ladders with named recipients and timed tiers (30 min, 60 min, 4h) for screening, slot offers, and interviews",
-      "Submission-credit logic (first-sharer gets credit, following 30-day window) — a dispute-resolution mechanic none of the researched competitors describe",
-      "Daily/weekly automated reporting emails (per-recruiter, per-team, org-wide) rather than a self-serve dashboard only"
+      "BD Prospects module with temperature, auto-cool and follow-up rhythm rules for the agency's own business development. A sales/BD CRM as such is not unique (advertised by Recruit CRM, Recruiterflow, Bullhorn on higher tiers, Manatal, iSmartRecruit and Ceipal); the auto-cool mechanic was not found on the public pages checked.",
+      "WhatsApp candidate journey (slot offers, reminders, nudges, auto-replies) via Meta Cloud API; candidate automation is currently off/test-only, staff chat is live. WhatsApp itself is not unique (e.g. Recruit CRM, Zwayam, iSmartRecruit mention it); the same end-to-end journey was not found on the public pages checked.",
+      "Telegram escalation ladders with named recipients and timed tiers (30 min, 60 min, 4h) for screening, slot offers and interviews: not found on the public pages checked.",
+      "Submission-credit logic (first sharer gets credit, following 30-day window): not found on the public pages checked for these 15 players. Candidate-ownership windows do exist elsewhere in recruiting (e.g. recruiter marketplaces), so the concept is not new.",
+      "Daily/weekly reporting emails (per recruiter, per team, org-wide). Treat as parity or a convenience, not a moat: Darwinbox advertises emailed dashboard reports and Manatal lists a weekly account summary."
     ],
-    "source": "Uhire x IIM Indore Data Pack, 20 Nov 2026 (internal, NDA)"
+    "source": "Uhire x IIM Indore Data Pack, 20 Nov 2026 (internal, NDA)",
+    "segment_fit": 3
   },
   "competitors": [
     {
@@ -327,12 +356,43 @@
       "segment": "agency / executive search",
       "website": "recruitcrm.io",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat tiered", "range_usd": [95, 215], "notes": "Pro $95, Business $135, Enterprise $215 per user/month; credit pool per tier for AI features; 30-day free trial"},
+      "pricing": {
+        "model": "per-seat tiered",
+        "range_usd": [
+          95,
+          215
+        ],
+        "notes": "Pro $95, Business $135, Enterprise $215 per user/month on the pricing page; the page has a monthly/annual toggle and the billing period of these figures was not confirmed. Monthly credit pool per tier for several AI, WhatsApp and automation features; 30-day free trial",
+        "basis": "per-seat"
+      },
       "feature_depth": 5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "client-portal", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "self-serve trial + sales-assisted",
-      "gaps": ["Users report missing/limited features at lower tiers (G2)", "AI/credit-based features add cost complexity as usage scales", "No agency-side BD/sales-prospecting CRM distinct from candidate CRM"],
-      "sources": ["https://recruitcrm.io/pricing", "https://www.g2.com/products/recruit-crm-ats/reviews"]
+      "gaps": [
+        "Users report missing/limited features at lower tiers (G2; not re-verified)",
+        "AI, WhatsApp and other credit-based features add cost complexity as usage scales",
+        "Pricing page ties contractor and client portals to Timesheets; a separate Hiring Manager Portal (feedback and job intake) is listed from Pro"
+      ],
+      "sources": [
+        "https://recruitcrm.io/pricing/",
+        "https://help.recruitcrm.io/en/articles/4453907-deals-pipeline",
+        "https://recruitcrm.io/",
+        "https://www.g2.com/products/recruit-crm-ats/reviews"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 3,
+      "feature_sources": {
+        "bd-crm": "https://help.recruitcrm.io/en/articles/4453907-deals-pipeline",
+        "client-portal": "https://recruitcrm.io/pricing/"
+      }
     },
     {
       "name": "Recruiterflow",
@@ -341,12 +401,44 @@
       "segment": "agency / search firms",
       "website": "recruiterflow.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat + quote tier", "range_usd": [119, 149], "notes": "Platform plan listed at both $119 and $149/user/month on the same page (unresolved conflict); AIRA (AI) plan is quote-only; no free trial, demo only"},
-      "feature_depth": 4,
-      "features": ["sourcing", "screening", "reporting", "ai"],
+      "pricing": {
+        "model": "per-seat + quote tier",
+        "range_usd": [
+          119,
+          149
+        ],
+        "notes": "Pricing page shows Platform plan at $149/user/month in its visible text and says \"starts at $119/user/month\" in its page description, with a Monthly/Annually toggle; likely billing-period difference, not confirmed. AIRA (AI) plan is quote-only; demo-led",
+        "basis": "per-seat"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "demo-led, no self-serve trial",
-      "gaps": ["Interview scheduling not described as a standalone feature on the pricing page", "No explicit client-facing portal (only client access control)", "Browser-extension reliability complaints (G2)", "No WhatsApp or Naukri integration mentioned"],
-      "sources": ["https://recruiterflow.com/pricing", "https://www.g2.com/products/recruiterflow/reviews_and_filters"]
+      "gaps": [
+        "AI agents sit in the quote-only AIRA plan",
+        "Browser-extension reliability complaints (G2; not re-verified)",
+        "WhatsApp and Naukri integration not found on the public pages checked"
+      ],
+      "sources": [
+        "https://recruiterflow.com/pricing",
+        "https://recruiterflow.com/crm",
+        "https://help.recruiterflow.com/en/articles/3753311-how-to-schedule-an-event-with-the-candidate",
+        "https://www.g2.com/products/recruiterflow/reviews_and_filters"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 3,
+      "feature_sources": {
+        "bd-crm": "https://recruiterflow.com/crm",
+        "client-portal": "https://recruiterflow.com/crm",
+        "interview-scheduling": "https://help.recruiterflow.com/en/articles/3753311-how-to-schedule-an-event-with-the-candidate"
+      }
     },
     {
       "name": "Ceipal",
@@ -355,12 +447,37 @@
       "segment": "staffing firms (IT, healthcare) / GCCs / enterprise",
       "website": "ceipal.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published; self-guided product tour instead of a trial"},
-      "feature_depth": 4.5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing found; the previously cited /pricing/ URL now redirects to the homepage. Self-guided product tour offered",
+        "basis": "quote-only"
+      },
+      "feature_depth": 4,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "sales-led (book a demo)",
-      "gaps": ["No published pricing makes self-serve comparison impossible", "Client portal story is unclear — closest is Procurewise VMS for vendor management, not a lightweight client view", "Positioned for IT/healthcare staffing and GCCs, not boutique specialist search"],
-      "sources": ["https://www.ceipal.com/pricing/"]
+      "gaps": [
+        "No published pricing makes self-serve comparison impossible",
+        "Lightweight client-facing portal not found on the public pages checked; Procurewise VMS covers vendor management",
+        "Positioned across staffing (IT, healthcare), enterprise recruiting and GCCs, not specifically boutique specialist search"
+      ],
+      "sources": [
+        "https://www.ceipal.com/",
+        "https://explore.ceipal.com/",
+        "https://www.ceipal.com/staffing-agency-software/applicant-tracking-system"
+      ],
+      "segment_group": "staffing",
+      "segment_fit": 1,
+      "feature_sources": {
+        "bd-crm": "https://explore.ceipal.com/"
+      }
     },
     {
       "name": "Bullhorn",
@@ -369,12 +486,41 @@
       "segment": "staffing agencies, small to enterprise",
       "website": "bullhorn.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat tiered + quote at higher tiers", "range_usd": [99, 165], "notes": "Starter $99, Core $165/user/month published; Pro, Max, Front Office and Recruitment Cloud editions are quote-only"},
+      "pricing": {
+        "model": "per-seat tiered + quote at higher tiers",
+        "range_usd": [
+          99,
+          165
+        ],
+        "notes": "Starter $99, Core $165/user/month published; Pro, Max, Front Office and Recruitment Cloud editions are quote-only. Starter/Core list client management; \"Recruitment CRM (sales pipeline)\" is listed from Pro (small agencies) and Front Office Growth (larger firms), both quote-only, so the published prices do not include it",
+        "basis": "per-seat"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "self-serve entry tiers + sales-led enterprise",
-      "gaps": ["No client-facing portal described at any tier", "Heavily cited complaints: slow loading/performance (126 reviews) and a steep learning curve (72 reviews) on G2", "Interview scheduling locked to higher (Front Office Enterprise / Max) tiers"],
-      "sources": ["https://www.bullhorn.com/pricing/", "https://www.g2.com/products/bullhorn-ats/details"]
+      "gaps": [
+        "Native client-review portal not found on the public pages checked (a candidate self-service portal is listed)",
+        "Sales pipeline is listed only on quote-only editions",
+        "Heavily cited complaints: slow loading/performance and a steep learning curve (G2; counts of 126 and 72 reviews not re-verified)",
+        "Pricing page lists interview scheduling only on Max and Front Office Enterprise (and editions that include it)"
+      ],
+      "sources": [
+        "https://www.bullhorn.com/pricing/",
+        "https://www.bullhorn.com/products/applicant-tracking-crm/",
+        "https://www.g2.com/products/bullhorn-ats/details"
+      ],
+      "segment_group": "staffing",
+      "segment_fit": 2,
+      "feature_sources": {
+        "bd-crm": "https://www.bullhorn.com/pricing/"
+      }
     },
     {
       "name": "Manatal",
@@ -383,26 +529,89 @@
       "segment": "agencies, headhunters, SMB/startup HR teams",
       "website": "manatal.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat tiered, with job/candidate caps on entry tier", "range_usd": [15, 59], "notes": "Professional $15-19, Enterprise $35-39, Enterprise Plus $55-59/user/month (annual/monthly); 14-day free trial"},
-      "feature_depth": 4,
-      "features": ["sourcing", "screening", "reporting", "ai"],
+      "pricing": {
+        "model": "per-seat tiered, with job/candidate caps on entry tier",
+        "range_usd": [
+          15,
+          59
+        ],
+        "notes": "Professional $15 annual / $19 monthly, Enterprise $35 / $39, Enterprise Plus $55 / $59 per user/month; 14-day free trial. Recruitment CRM stated as included in all plans; custom-branded guest portal is an add-on",
+        "basis": "per-seat"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "self-serve, no credit card for trial",
-      "gaps": ["Candidate portal and open API locked to the top (Enterprise Plus) tier", "Professional tier caps jobs (15) and candidates (10,000), unusual for a lowest tier", "Interview scheduling is described only in passing (calendar integration)"],
-      "sources": ["https://www.manatal.com/pricing"]
+      "gaps": [
+        "Candidate portal and open API listed at the top published (Enterprise Plus) tier",
+        "Professional tier caps jobs (15) and candidates (10,000)",
+        "Custom branding of the client Guest Portal is an add-on"
+      ],
+      "sources": [
+        "https://www.manatal.com/pricing",
+        "https://www.manatal.com/features/recruitment-crm",
+        "https://www.manatal.com/integrations/microsoft-365"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 2,
+      "feature_sources": {
+        "bd-crm": "https://www.manatal.com/features/recruitment-crm",
+        "client-portal": "https://www.manatal.com/features/recruitment-crm",
+        "interview-scheduling": "https://www.manatal.com/integrations/microsoft-365"
+      }
     },
     {
       "name": "iSmartRecruit",
       "tier": 1,
       "type": "AI recruitment software",
-      "segment": "search firms, TA teams",
+      "segment": "executive search firms, agencies, in-house TA teams",
       "website": "ismartrecruit.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing shown publicly; demo-led"},
-      "feature_depth": 2,
-      "features": ["ai", "reporting"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No prices published (pricing page shows \"$XX\" placeholders and asks for a quote); demo-led",
+        "basis": "quote-only"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "sales-led (free demo + maturity assessment)",
-      "gaps": ["Sourcing, screening, interview scheduling and client portal are not named as discrete features on the public page — unusually thin public information for a Tier 1 comparable", "On-premise option suggests a more traditional/enterprise sales motion than a self-serve SaaS tool"],
-      "sources": ["https://www.ismartrecruit.com/pricing"]
+      "gaps": [
+        "No published pricing",
+        "BD evidence is \"Lead (sales) Management\", revenue tracking and business-development activity tracking; a staged deal pipeline was not found on the public pages checked",
+        "On-premise option offered alongside SaaS"
+      ],
+      "sources": [
+        "https://www.ismartrecruit.com/best-talent-acquisition-software-pricing",
+        "https://www.ismartrecruit.com/",
+        "https://www.ismartrecruit.com/features",
+        "https://www.ismartrecruit.com/recruiting-crm-software",
+        "https://www.ismartrecruit.com/executive-search-software"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 3,
+      "feature_sources": {
+        "bd-crm": "https://www.ismartrecruit.com/features",
+        "client-portal": "https://www.ismartrecruit.com/features",
+        "sourcing": "https://www.ismartrecruit.com/features",
+        "screening": "https://www.ismartrecruit.com/features",
+        "interview-scheduling": "https://www.ismartrecruit.com/features"
+      }
     },
     {
       "name": "Zoho Recruit",
@@ -411,12 +620,43 @@
       "segment": "agencies and in-house corporate teams (two editions)",
       "website": "zoho.com/recruit",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "freemium + per-recruiter tiered", "range_usd": [0, 30], "notes": "Free tier (1 active job/recruiter); Standard ~$30/recruiter/month (third-party source); Enterprise price not published on the corporate pricing page; 15-day free trial of Enterprise features"},
+      "pricing": {
+        "model": "freemium + per-recruiter tiered",
+        "range_usd": [
+          0,
+          90
+        ],
+        "notes": "Staffing Agency edition per Zoho's help centre: Free $0, Standard $30, Professional $60, Enterprise $90 per recruiter/month (billing period not stated there). Third-party sources give $25 / $50 / $75 billed annually (not verified on a Zoho page). The client portal requires Enterprise in the Staffing Agency edition (10 portal users included, $6 per extra user/month). Corporate HR edition (Free, Standard, Enterprise) prices load by script on the pricing page and were not verified. 15-day trial of Enterprise features",
+        "basis": "per-seat"
+      },
       "feature_depth": 5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "client-portal", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai"
+      ],
       "gtm": "self-serve freemium, broad tier ladder",
-      "gaps": ["Candidate & Staffing Portals are Enterprise-only; Vendor Portal is a paid add-on", "AI matching and automation also gated to Enterprise", "Positioned as a general ATS, not specialist-search-specific"],
-      "sources": ["https://www.zoho.com/recruit/pricing.html"]
+      "gaps": [
+        "Client portal is Enterprise-only (Staffing Agency edition); Vendor Portal is a paid add-on",
+        "AI candidate matching and recruitment automation are listed under Enterprise on the corporate pricing page",
+        "Agency BD deal pipeline not found on the public pages checked inside Recruit; Zoho's own docs route deals through Zoho CRM, a separate product",
+        "Positioned as a general ATS, not specialist-search-specific"
+      ],
+      "sources": [
+        "https://www.zoho.com/recruit/pricing.html",
+        "https://help.zoho.com/portal/en/kb/recruit/zoho-recruit-fundamentals/zoho-recruit-editions/articles/staffing-edition-plans",
+        "https://help.zoho.com/portal/en/kb/recruit/self-service-portal/client-portal/articles/client-portal-overview",
+        "https://www.zoho.com/recruit/staffing-agency-software.html",
+        "https://help.zoho.com/portal/en/kb/recruit/integrations/zoho-apps/zoho-crm/articles/overview-crm-integration"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 2,
+      "feature_sources": {
+        "client-portal": "https://help.zoho.com/portal/en/kb/recruit/self-service-portal/client-portal/articles/client-portal-overview"
+      }
     },
     {
       "name": "TurboHire",
@@ -425,12 +665,28 @@
       "segment": "enterprises, high-volume hiring (field, campus, blue/grey-collar)",
       "website": "turbohire.co",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published; \"no credit card required\" demo signup; claims 2-week setup"},
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing published; \"no credit card required\" demo signup; claims 2-week setup",
+        "basis": "quote-only"
+      },
       "feature_depth": 2,
-      "features": ["screening", "interview-scheduling"],
+      "features": [
+        "screening",
+        "interview-scheduling"
+      ],
       "gtm": "sales-led, demo signup",
-      "gaps": ["Sourcing, WhatsApp and Naukri integration not mentioned on the public page", "Built for high-volume/blue-collar enterprise hiring, not boutique specialist search"],
-      "sources": ["https://turbohire.co/"]
+      "gaps": [
+        "Sourcing, reporting and client portal were not confirmed on pages opened; the site refused automated fetches on re-check, so these tags may understate it",
+        "WhatsApp and Naukri connections appear in search summaries but were not verified on an opened page",
+        "Positioned for high-volume/blue-collar enterprise hiring, not boutique specialist search"
+      ],
+      "sources": [
+        "https://turbohire.co/"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0
     },
     {
       "name": "TalentRecruit",
@@ -439,12 +695,30 @@
       "segment": "large enterprises, staffing/RPO firms",
       "website": "talentrecruit.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing shown; demo-led"},
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing shown; demo-led",
+        "basis": "quote-only"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
       "gtm": "sales-led, enterprise accounts (cites Royal Enfield, Mitsubishi as clients)",
-      "gaps": ["No client-facing portal for external agencies/candidates described", "Vendor-reported outcome claims (60% faster time-to-hire etc.) are unverified"],
-      "sources": ["https://www.talentrecruit.com/"]
+      "gaps": [
+        "Client-facing portal and agency BD CRM not found on the public pages checked",
+        "Vendor-reported outcome claims (60% faster time-to-hire etc.) are unverified"
+      ],
+      "sources": [
+        "https://www.talentrecruit.com/"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 1
     },
     {
       "name": "Zwayam",
@@ -453,13 +727,31 @@
       "segment": "enterprise hiring teams (SMB to 5000+ demo form options)",
       "website": "zwayam.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing shown; demo-led"},
-      "feature_depth": 3.5,
-      "features": ["sourcing", "screening", "reporting", "ai"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing shown; demo-led",
+        "basis": "quote-only"
+      },
+      "feature_depth": 3,
+      "features": [
+        "sourcing",
+        "screening",
+        "reporting",
+        "ai"
+      ],
       "gtm": "sales-led demo",
-      "gaps": ["Interview scheduling not clearly described beyond an AI-led first interview", "No client portal mentioned"],
-      "differentiators_vs_uhire": "Has Naukri Resdex integration and native WhatsApp candidate updates — the one Tier 2 player with both of the India-specific integrations Uhire's own portal relies on",
-      "sources": ["https://www.zwayam.com/"]
+      "gaps": [
+        "Interview scheduling not found on the public pages checked (AI-led first interview and video interview are described)",
+        "Client portal not found on the public pages checked"
+      ],
+      "differentiators_vs_uhire": "Advertises Naukri Resdex integration and WhatsApp candidate updates, both India-specific integrations relevant to Uhire's portal (not checked for exclusivity across other players)",
+      "sources": [
+        "https://www.zwayam.com/",
+        "https://www.zwayam.com/zwayam-hire"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0
     },
     {
       "name": "Naukri RMS",
@@ -468,12 +760,30 @@
       "segment": "businesses of all sizes, India-only",
       "website": "naukri.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published; \"contact for pricing\" across review sites"},
-      "feature_depth": 2.5,
-      "features": ["interview-scheduling", "reporting"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing found; third-party listings indicate quote-based",
+        "basis": "quote-only"
+      },
+      "feature_depth": 2,
+      "features": [
+        "interview-scheduling",
+        "reporting"
+      ],
       "gtm": "sales-led, India-only availability",
-      "gaps": ["Reviews cite no built-in video interview/messaging (G2/Capterra)", "No international reach (reviewer complaint)", "No WhatsApp integration described despite being an Info Edge product"],
-      "sources": ["https://www.capterra.in/reviews/169303/naukri-rms", "https://www.capterra.ie/reviews/169303/naukri-rms"]
+      "gaps": [
+        "Third-party listings also describe sourcing and resume parsing; not scored because no vendor page could be checked",
+        "Reviews cite no built-in video interview/messaging and India-only reach (Capterra; not re-verified, site refused automated fetch)",
+        "WhatsApp integration not found on the public pages checked"
+      ],
+      "sources": [
+        "https://www.capterra.in/reviews/169303/naukri-rms",
+        "https://www.capterra.ie/reviews/169303/naukri-rms",
+        "https://www.softwaresuggest.com/naukri-rms"
+      ],
+      "segment_group": "in-house-smb",
+      "segment_fit": 0
     },
     {
       "name": "Pitch N Hire",
@@ -482,12 +792,40 @@
       "segment": "startups, SMEs, staffing agencies, GCC hiring in India",
       "website": "pitchnhire.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "freemium + per-seat tiered (INR)", "range_usd": [0, 12], "notes": "Free (1 user), Startup ₹500/user/mo (~$6), Pro ₹1000/user/mo (~$12), Enterprise on quote; separate HRMS+Payroll product priced by headcount"},
-      "feature_depth": 3.5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "pricing": {
+        "model": "freemium + per-seat tiered (INR)",
+        "range_usd": [
+          0,
+          12
+        ],
+        "notes": "ATS list prices: Free (1 user), Startup ₹500/user/mo (~$6, up to 5 users), Pro ₹1000/user/mo (~$12, up to 10 users), annual billing saves 15%, taxes/credits extra. Enterprise (quote) is where client portals and submission workflows are listed, so the published range does not include the client portal; separate HRMS+Payroll product priced by headcount",
+        "basis": "per-seat"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai"
+      ],
       "gtm": "self-serve freemium, India-priced",
-      "gaps": ["Vendor/agency management gated to Pro and Enterprise", "No LinkedIn job listing on the free tier", "Reporting is \"basic\" below Pro"],
-      "sources": ["https://pitchnhire.com/pricing"]
+      "gaps": [
+        "Client portals and submission workflows are listed on the quote-only Enterprise tier",
+        "Vendor management is gated to Pro and Enterprise",
+        "No LinkedIn job listing on the free tier",
+        "Agency BD sales pipeline not found on the public pages checked"
+      ],
+      "sources": [
+        "https://www.pitchnhire.com/pricing",
+        "https://www.pitchnhire.com/"
+      ],
+      "segment_group": "in-house-smb",
+      "segment_fit": 1,
+      "feature_sources": {
+        "client-portal": "https://www.pitchnhire.com/pricing"
+      }
     },
     {
       "name": "Keka (Keka Hire)",
@@ -496,12 +834,37 @@
       "segment": "SMBs to enterprises, India-first, in-house HR teams",
       "website": "keka.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "flat module fee + bundled HR per-employee pricing", "range_usd": [36, null], "notes": "Keka Hire Advanced ~₹2,999/month flat; HR & Payroll platform priced separately per employee ($96-$192/month up to 100 employees); a competitor's teardown claims an effective ~₹9,000/month base plus ₹1,500-2,500/recruiter — flagged as a rival's framing, not Keka's own published number"},
+      "pricing": {
+        "model": "flat module fee (billing unit disputed) + separately priced HR platform",
+        "range_usd": [
+          36,
+          null
+        ],
+        "notes": "UNVERIFIED: keka.com lists Hire Pro and Advanced plans but shows no prices. Recorded as a flat module fee of ~₹2,999/month (~$36), matched by one third-party listing that does not state the billing unit; other third parties (HROne, a competing HR vendor; Preqin) give Pro ₹1,500 / Advanced ₹2,500, which HROne describes as per recruiter. Do not quote without a Keka quote. HR platform per third parties: a base monthly fee by plan covering up to 100 employees, plus a charge for each additional employee (not a pure per-employee price). An earlier $96-$192/month figure for up to 100 employees was not re-verified",
+        "basis": "flat-monthly"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
-      "gtm": "bundled into HR suite; hiring module requires buying the core HR platform",
-      "gaps": ["No external client-facing portal — built for in-house HR, not agencies placing candidates with clients", "Requires the full HCM platform purchase before the hiring module is usable"],
-      "sources": ["https://keka.com/hire", "https://www.capterra.ca/software/149253/keka"]
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
+      "gtm": "sold as part of the HR suite; free trial and sales-assisted",
+      "gaps": [
+        "External client-facing portal not found on the public pages checked; positioned for in-house HR, not agencies placing candidates with clients",
+        "Sold as part of the Keka HR platform; whether Hire can be bought alone was not confirmed"
+      ],
+      "sources": [
+        "https://www.keka.com/hiring-software",
+        "https://www.keka.com/pricing",
+        "https://www.bestsoftware.co.in/productDetails/keka-hire/",
+        "https://hrone.cloud/blog/keka-pricing-india/",
+        "https://www.capterra.ca/software/149253/keka"
+      ],
+      "segment_group": "in-house-smb",
+      "segment_fit": 0
     },
     {
       "name": "Darwinbox",
@@ -510,12 +873,31 @@
       "segment": "enterprises with 500+ employees",
       "website": "darwinbox.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only, per-employee-per-month, module-based", "range_usd": null, "notes": "No published pricing; cost driven by employee count and module selection (core HR, payroll, performance, recruitment each add to the quote)"},
+      "pricing": {
+        "model": "quote-only, per-employee-per-month, module-based",
+        "range_usd": null,
+        "notes": "No published pricing; cost driven by employee count and module selection (core HR, payroll, performance, recruitment each add to the quote)",
+        "basis": "quote-only"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
       "gtm": "enterprise sales-led only, no free trial",
-      "gaps": ["No external client/agency portal — enterprise in-house TA tool, not built for placing candidates with external clients", "Opaque, quote-only pricing is itself a frequently cited weakness versus transparent point solutions"],
-      "sources": ["https://explore.darwinbox.com/lp/recruitment"]
+      "gaps": [
+        "External client/agency portal not found on the public pages checked; positioned as an in-house enterprise TA tool",
+        "No published pricing"
+      ],
+      "sources": [
+        "https://explore.darwinbox.com/lp/recruitment",
+        "https://darwinbox.com/products/recruitment"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0
     },
     {
       "name": "PeopleStrong",
@@ -524,12 +906,37 @@
       "segment": "enterprises (500+ employees)",
       "website": "peoplestrong.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published on vendor-neutral sites; free trial reported by third parties but not confirmed on Peoplestrong's own site"},
-      "feature_depth": 2.5,
-      "features": ["sourcing", "reporting"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing found; free trial reported by third parties but not confirmed on PeopleStrong's own site",
+        "basis": "quote-only"
+      },
+      "feature_depth": 4,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
       "gtm": "enterprise sales-led",
-      "gaps": ["Least documented of the Tier 3 set — public feature detail is thin relative to Keka and Darwinbox", "No client-facing portal or agency-specific features found"],
-      "sources": ["https://sourceforge.net/software/product/PeopleStrong/"]
+      "gaps": [
+        "Client-facing portal and agency-specific features not found on the public pages checked",
+        "Positioned for enterprise in-house hiring"
+      ],
+      "sources": [
+        "https://www.peoplestrong.com/recruitment-software/",
+        "https://www.peoplestrong.com/",
+        "https://sourceforge.net/software/product/PeopleStrong/"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0,
+      "feature_sources": {
+        "screening": "https://www.peoplestrong.com/recruitment-software/",
+        "interview-scheduling": "https://www.peoplestrong.com/recruitment-software/",
+        "sourcing": "https://www.peoplestrong.com/recruitment-software/"
+      }
     }
   ]
 }
@@ -539,14 +946,17 @@
   const raw = JSON.parse(document.getElementById('data').textContent);
   const uhire = raw.uhire;
   const items = raw.competitors.map(c => {
-    const r = c.pricing.range_usd;
-    let priceMid = null, priceLabel = 'On quote';
-    if (Array.isArray(r)) {
+    const r = c.pricing.range_usd, basis = c.pricing.basis;
+    let priceMid = null, flatPrice = null, priceLabel = 'On quote';
+    if (basis === 'per-seat' && Array.isArray(r)) {
       const lo = r[0], hi = r[1];
-      if (typeof lo === 'number' && typeof hi === 'number') { priceMid = (lo+hi)/2; priceLabel = '$'+lo+'–$'+hi+'/mo'; }
-      else if (typeof lo === 'number') { priceMid = lo; priceLabel = 'from $'+lo+'/mo'; }
+      if (hi === null) { priceMid = lo; priceLabel = 'from $'+lo+' /seat/mo'; }
+      else { priceMid = (lo+hi)/2; priceLabel = '$'+lo+'–$'+hi+' /seat/mo'; }
+    } else if (basis === 'flat-monthly') {
+      if (Array.isArray(r)) { flatPrice = r[0]; priceLabel = 'Flat ~$'+r[0]+(r[1]===null?'+':'–$'+r[1])+' /mo (unverified)'; }
+      else priceLabel = 'Flat monthly';
     }
-    return Object.assign({}, c, {priceMid, priceLabel});
+    return Object.assign({}, c, {priceMid, flatPrice, priceLabel});
   });
 
   const FEATURES = ['sourcing','screening','interview-scheduling','reporting','client-portal','ai','bd-crm'];
@@ -554,11 +964,14 @@
     'sourcing':'Sourcing','screening':'Screening','interview-scheduling':'Interview scheduling',
     'reporting':'Reporting','client-portal':'Client portal','ai':'AI features','bd-crm':'BD / sales CRM'
   };
+  const GROUP_LABEL = {
+    'agency-search':'Agency & search','staffing':'Staffing',
+    'in-house-enterprise':'In-house enterprise','in-house-smb':'In-house SMB'
+  };
 
   // ---- filter state ----
-  const state = { tier: 'all', segment: 'all', feature: 'all' };
+  const state = { tier: 'all', segment: 'all', price: 'all', feature: 'all' };
 
-  const segments = Array.from(new Set(items.map(i=>i.segment)));
 
   function buildPills(containerId, options, key, labelFn){
     const el = document.getElementById(containerId);
@@ -579,76 +992,177 @@
       {value:2, label:'Tier 2 · Indian AI-ATS'},
       {value:3, label:'Tier 3 · HR suites'}
     ], 'tier');
-    buildPills('f-segment', [{value:'all', label:'All segments'}].concat(segments.map(s=>({value:s,label:s}))), 'segment');
+    buildPills('f-segment', [{value:'all', label:'All segments'}].concat(Object.keys(GROUP_LABEL).map(s=>({value:s,label:GROUP_LABEL[s]}))), 'segment');
+    buildPills('f-price', [
+      {value:'all', label:'Any price'},
+      {value:'lt50', label:'Under $50/seat'},
+      {value:'50to100', label:'$50–99/seat'},
+      {value:'gte100', label:'$100+/seat'},
+      {value:'flat-monthly', label:'Flat monthly'},
+      {value:'quote-only', label:'Quote only'}
+    ], 'price');
     buildPills('f-feature', [{value:'all', label:'Any feature'}].concat(FEATURES.map(f=>({value:f,label:FEATURE_LABEL[f]}))), 'feature');
   }
 
   document.getElementById('reset-btn').addEventListener('click', () => {
-    state.tier='all'; state.segment='all'; state.feature='all'; render();
+    state.tier='all'; state.segment='all'; state.price='all'; state.feature='all'; render();
   });
+
+  function matchesPrice(item, band){
+    const p = item.pricing;
+    if (band === 'flat-monthly' || band === 'quote-only') return p.basis === band;
+    if (p.basis !== 'per-seat' || !Array.isArray(p.range_usd)) return false;
+    const lo = p.range_usd[0], hi = p.range_usd[1] === null ? Infinity : p.range_usd[1];
+    if (band === 'lt50') return lo < 50;
+    if (band === '50to100') return hi >= 50 && lo < 100;
+    return hi >= 100;
+  }
 
   function matches(item){
     if (state.tier !== 'all' && item.tier !== state.tier) return false;
-    if (state.segment !== 'all' && item.segment !== state.segment) return false;
+    if (state.segment !== 'all' && item.segment_group !== state.segment) return false;
+    if (state.price !== 'all' && !matchesPrice(item, state.price)) return false;
     if (state.feature !== 'all' && item.features.indexOf(state.feature) === -1) return false;
     return true;
   }
 
   // ---- map ----
-  const MAP_W = 980, MAP_H = 440;
-  const PAD_L = 60, PAD_R = 170, PAD_T = 20, PAD_B = 50;
-  const plotW = MAP_W - PAD_L - PAD_R, plotH = MAP_H - PAD_T - PAD_B;
-  const PRICE_MAX = 220;
-  function xForPrice(p){ return PAD_L + Math.min(p, PRICE_MAX)/PRICE_MAX * plotW; }
-  const QUOTE_X = MAP_W - PAD_R + 40;
-  function yForDepth(d){ return PAD_T + plotH - (d/5)*plotH; }
+  const MAP_W = 1120, MAP_H = 540;
+  const PAD_L = 56, PAD_T = 44, PAD_B = 50;
+  const PRICE_W = 560, PRICE_MAX = 220;
+  const PRICE_END = PAD_L + PRICE_W;
+  const FLAT = {x: PRICE_END + 14, w: 140};
+  const QUOTE = {x: FLAT.x + FLAT.w + 10, w: 220};
+  const OWN = {x: QUOTE.x + QUOTE.w + 18, w: 100};
+  const plotH = MAP_H - PAD_T - PAD_B;
+  function xForPrice(p){ return PAD_L + Math.min(p, PRICE_MAX)/PRICE_MAX * PRICE_W; }
+  const minDepth = Math.min(uhire.feature_depth, ...items.map(i=>i.feature_depth));
+  const Y_LO = minDepth - 0.5, Y_HI = 5.5;
+  const ROW_H = plotH/(Y_HI-Y_LO);
+  function yForDepth(d){ return PAD_T + plotH - (d-Y_LO)*ROW_H; }
 
   const tierColorVar = {1:'--tier1', 2:'--tier2', 3:'--tier3'};
 
   let selectedName = null;
+
+  // Text width is estimated so layout does not depend on the DOM having measured anything.
+  function textW(s){ return s.length*6.3; }
+  function overlaps(a,b){ return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1; }
+
+  function layoutPoints(){
+    const out = [];
+    // Quote-only: a two-column grid inside each depth row, so equal scores never stack on one spot.
+    const quoteByDepth = {};
+    items.forEach(item => {
+      if (item.priceMid === null && item.flatPrice === null && item.pricing.basis !== 'flat-monthly') {
+        (quoteByDepth[item.feature_depth] = quoteByDepth[item.feature_depth] || []).push(item);
+      }
+    });
+    Object.keys(quoteByDepth).forEach(d => {
+      const list = quoteByDepth[d], rows = Math.ceil(list.length/2);
+      list.forEach((item,i) => {
+        const x = QUOTE.x + 14 + (i%2)*108;
+        const y = yForDepth(+d) + (Math.floor(i/2) - (rows-1)/2)*30;
+        out.push({item, x, y, lx: x+10, ly: y+4, anchor:'start'});
+      });
+    });
+    // Flat monthly: own column.
+    const flatCount = {};
+    items.filter(i => i.pricing.basis === 'flat-monthly').forEach(item => {
+      const n = flatCount[item.feature_depth] = (flatCount[item.feature_depth] || 0) + 1;
+      const x = FLAT.x + 14, y = yForDepth(item.feature_depth) + (n-1)*24;
+      out.push({item, x, y, lx: x+10, ly: y+4, anchor:'start'});
+    });
+    // Per-seat: exact position, then move only the label until it clears other labels and dots.
+    const priced = items.filter(i => i.priceMid !== null).sort((a,b) => a.priceMid - b.priceMid);
+    const pts = priced.map(item => ({item, x: xForPrice(item.priceMid), y: yForDepth(item.feature_depth)}));
+    const boxes = pts.map(p => ({x1:p.x-8, x2:p.x+8, y1:p.y-8, y2:p.y+8}));
+    pts.forEach(p => {
+      const w = textW(p.item.name);
+      const tries = [];
+      [0,-15,15,-30,30].forEach(dy => {
+        tries.push({lx:p.x+11, ly:p.y+4+dy, anchor:'start'});
+        tries.push({lx:p.x-11, ly:p.y+4+dy, anchor:'end'});
+        tries.push({lx:p.x, ly:p.y+4+(dy||-15), anchor:'middle'});
+      });
+      const boxFor = t => {
+        const x1 = t.anchor==='start' ? t.lx : t.anchor==='end' ? t.lx-w : t.lx-w/2;
+        return {x1, x2:x1+w, y1:t.ly-10, y2:t.ly+3};
+      };
+      const pick = tries.find(t => { const b = boxFor(t); return b.x1 >= PAD_L+2 && b.x2 <= PRICE_END && !boxes.some(o => overlaps(b,o)); }) || tries[0];
+      boxes.push(boxFor(pick));
+      out.push(Object.assign(p, pick, {leader: Math.abs(pick.ly-4-p.y) > 1}));
+    });
+    return out;
+  }
+
+  function pointTitle(item){
+    return item.name+' · '+item.priceLabel+' · depth '+item.feature_depth+'/5 · search fit '+item.segment_fit+'/3';
+  }
 
   function renderMap(){
     const svg = document.getElementById('map');
     svg.setAttribute('viewBox', '0 0 '+MAP_W+' '+MAP_H);
     const parts = [];
 
-    // quote-only band
-    parts.push(`<rect class="quote-band" x="${MAP_W-PAD_R+10}" y="${PAD_T}" width="${PAD_R-10}" height="${plotH}" rx="6"></rect>`);
-    parts.push(`<text class="axis-label" x="${MAP_W-PAD_R+16}" y="${PAD_T+16}">Quote-only /</text>`);
-    parts.push(`<text class="axis-label" x="${MAP_W-PAD_R+16}" y="${PAD_T+30}">unpublished</text>`);
+    // depth rows
+    for (let d=Math.ceil(Y_LO); d<=5; d++){
+      const y = yForDepth(d);
+      if (d%2===0) parts.push(`<rect class="row-band" x="${PAD_L}" y="${y-ROW_H/2}" width="${PRICE_W}" height="${ROW_H}"></rect>`);
+    }
+    // off-scale columns
+    parts.push(`<rect class="side-band" x="${FLAT.x}" y="${PAD_T}" width="${FLAT.w}" height="${plotH}" rx="6"></rect>`);
+    parts.push(`<rect class="side-band" x="${QUOTE.x}" y="${PAD_T}" width="${QUOTE.w}" height="${plotH}" rx="6"></rect>`);
+    parts.push(`<rect class="uhire-band" x="${OWN.x}" y="${PAD_T}" width="${OWN.w}" height="${plotH}" rx="6"></rect>`);
+    parts.push(`<text class="axis-label" x="${FLAT.x+FLAT.w/2}" y="${PAD_T-10}" text-anchor="middle">Flat monthly fee</text>`);
+    parts.push(`<text class="axis-label" x="${QUOTE.x+QUOTE.w/2}" y="${PAD_T-10}" text-anchor="middle">Quote-only (no price)</text>`);
+    parts.push(`<text class="uhire-label" x="${OWN.x+OWN.w/2}" y="${PAD_T-10}" text-anchor="middle">Price not set</text>`);
 
-    // grid + x axis ticks
+    // x ticks
     [0,50,100,150,200].forEach(p => {
       const x = xForPrice(p);
       parts.push(`<line class="grid-line" x1="${x}" y1="${PAD_T}" x2="${x}" y2="${PAD_T+plotH}"></line>`);
       parts.push(`<text class="axis-label" x="${x}" y="${PAD_T+plotH+18}" text-anchor="middle">$${p}</text>`);
     });
-    parts.push(`<text class="axis-label" x="${PAD_L+plotW/2}" y="${MAP_H-8}" text-anchor="middle">Price per seat / month (USD, approx.)</text>`);
+    parts.push(`<text class="axis-label" x="${PAD_L+PRICE_W/2}" y="${MAP_H-8}" text-anchor="middle">Published price per seat / month, range midpoint (USD, approx.)</text>`);
 
-    // y axis ticks (depth 0-5)
-    for (let d=0; d<=5; d++){
+    // y ticks
+    for (let d=Math.ceil(Y_LO); d<=5; d++){
       const y = yForDepth(d);
-      parts.push(`<line class="grid-line" x1="${PAD_L}" y1="${y}" x2="${MAP_W-PAD_R}" y2="${y}" opacity="0.5"></line>`);
+      parts.push(`<line class="grid-line" x1="${PAD_L}" y1="${y}" x2="${PRICE_END}" y2="${y}" opacity="0.5"></line>`);
       parts.push(`<text class="axis-label" x="${PAD_L-10}" y="${y+4}" text-anchor="end">${d}</text>`);
     }
     parts.push(`<text class="axis-label" x="16" y="${PAD_T+plotH/2}" text-anchor="middle" transform="rotate(-90 16 ${PAD_T+plotH/2})">Feature depth (0–5)</text>`);
 
-    // Uhire reference line
-    const uy = yForDepth(uhire.feature_depth);
-    parts.push(`<line class="uhire-line" x1="${PAD_L}" y1="${uy}" x2="${MAP_W-PAD_R}" y2="${uy}"></line>`);
-    parts.push(`<text class="uhire-label" x="${MAP_W-PAD_R-4}" y="${uy-6}" text-anchor="end">Uhire's depth (price open)</text>`);
+    const laid = layoutPoints();
 
-    // points
-    items.forEach(item => {
-      const y = yForDepth(item.feature_depth);
-      const x = item.priceMid !== null ? xForPrice(item.priceMid) : QUOTE_X;
+    // full published range for the selected per-seat player
+    const sel = items.find(i => i.name === selectedName);
+    if (sel && sel.priceMid !== null && sel.pricing.range_usd[1] !== null) {
+      const y = yForDepth(sel.feature_depth);
+      parts.push(`<line class="range-line" x1="${xForPrice(sel.pricing.range_usd[0])}" y1="${y}" x2="${xForPrice(sel.pricing.range_usd[1])}" y2="${y}"></line>`);
+    }
+
+    laid.forEach(p => {
+      const item = p.item;
       const dim = !matches(item) || (selectedName && selectedName !== item.name);
-      const colorVar = tierColorVar[item.tier];
-      parts.push(`<g class="pt${dim?' dim':''}${selectedName===item.name?' selected':''}" data-name="${escAttr(item.name)}">
-        <circle cx="${x}" cy="${y}" r="7" fill="var(${colorVar})"></circle>
-        <text x="${x+10}" y="${y+3}">${escText(item.name)}</text>
+      const fill = `var(${tierColorVar[item.tier]})`;
+      const mark = item.pricing.basis === 'flat-monthly'
+        ? `<rect class="mark" x="${p.x-6}" y="${p.y-6}" width="12" height="12" fill="${fill}"></rect>`
+        : `<circle class="mark" cx="${p.x}" cy="${p.y}" r="6.5" fill="${fill}"></circle>`;
+      const leader = p.leader ? `<line class="leader" x1="${p.x}" y1="${p.y}" x2="${p.lx}" y2="${p.ly-4}"></line>` : '';
+      const label = item.pricing.basis === 'flat-monthly' ? item.name.replace(/ \(.*\)$/,'') : item.name;
+      const extra = item.flatPrice !== null ? `<text x="${p.lx}" y="${p.ly+14}">~$${item.flatPrice}+/mo*</text>` : '';
+      parts.push(`<g class="pt${dim?' dim':''}${selectedName===item.name?' selected':''}" data-name="${escAttr(item.name)}"><title>${escText(pointTitle(item))}</title>
+        ${leader}${mark}<text x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}">${escText(label)}</text>${extra}
       </g>`);
     });
+
+    // Uhire marker: its own column, outside the price scale
+    const ux = OWN.x + OWN.w/2, uy = yForDepth(uhire.feature_depth);
+    parts.push(`<g><title>Uhire · price not set · depth ${uhire.feature_depth}/5 · search fit ${uhire.segment_fit}/3</title>
+      <path class="uhire-mark" d="M ${ux} ${uy-10} L ${ux+10} ${uy} L ${ux} ${uy+10} L ${ux-10} ${uy} Z"></path>
+      <text class="uhire-label" x="${ux}" y="${uy+28}" text-anchor="middle">Uhire</text></g>`);
 
     svg.innerHTML = parts.join('');
     svg.querySelectorAll('.pt').forEach(el => {
@@ -667,6 +1181,8 @@
       <span><i class="swatch" style="background:var(--tier1)"></i>Tier 1 — close comparables</span>
       <span><i class="swatch" style="background:var(--tier2)"></i>Tier 2 — Indian AI-ATS entrants</span>
       <span><i class="swatch" style="background:var(--tier3)"></i>Tier 3 — HR-suite benchmark</span>
+      <span><i class="swatch" style="background:var(--ink-faint);border-radius:0"></i>Square — flat monthly fee (*unverified, billing unit disputed)</span>
+      <span>◇ Uhire (not priced)</span>
     `;
   }
 
@@ -678,18 +1194,24 @@
   function renderUhireCard(){
     const el = document.getElementById('uhire-card');
     el.innerHTML = `<h3>${escText(uhire.name)}</h3>
+      <p class="facts">Feature depth ${depthDots(uhire.feature_depth)} ${uhire.feature_depth}/5 · Search fit ${uhire.segment_fit}/3 · Price not set<br>
+      Covers: ${escText(uhire.features.map(f=>FEATURE_LABEL[f]||f).join(' · '))}</p>
       <p style="margin:0 0 8px;color:var(--ink-soft)">${escText(uhire.notes)}</p>
-      <div>${uhire.differentiators.map(d => `<span class="diff-item">+ ${escText(d)}</span>`).join('')}</div>`;
+      <div>${uhire.differentiators.map(d => `<span class="diff-item">+ ${escText(d)}</span>`).join('')}</div>
+      <p class="absence">${escText(raw.absence_note)}</p>`;
   }
 
   // ---- table ----
   let sortKey = 'name', sortAsc = true;
 
   function depthDots(d){
-    let out = '<span class="depth-dots">';
-    for (let i=1;i<=5;i++) out += `<span class="d${i<=Math.round(d)?' on':''}"></span>`;
+    let out = `<span class="depth-dots" title="${d} of 5">`;
+    for (let i=1;i<=5;i++) out += `<span class="d${i<=d?' on':''}"></span>`;
     return out + '</span>';
   }
+
+  // per-seat first by midpoint, then flat monthly, then quote-only (not comparable with each other)
+  function priceSort(i){ return i.priceMid !== null ? i.priceMid : i.pricing.basis === 'flat-monthly' ? 9998 : 9999; }
 
   function sortedItems(){
     const list = items.slice();
@@ -697,8 +1219,9 @@
       let va, vb;
       if (sortKey==='name'){va=a.name;vb=b.name;}
       else if (sortKey==='tier'){va=a.tier;vb=b.tier;}
-      else if (sortKey==='segment'){va=a.segment;vb=b.segment;}
-      else if (sortKey==='price'){va=a.priceMid===null?9999:a.priceMid;vb=b.priceMid===null?9999:b.priceMid;}
+      else if (sortKey==='segment'){va=a.segment_group;vb=b.segment_group;}
+      else if (sortKey==='fit'){va=a.segment_fit;vb=b.segment_fit;}
+      else if (sortKey==='price'){va=priceSort(a);vb=priceSort(b);}
       else if (sortKey==='depth'){va=a.feature_depth;vb=b.feature_depth;}
       else if (sortKey==='gtm'){va=a.gtm;vb=b.gtm;}
       if (va<vb) return sortAsc?-1:1;
@@ -719,12 +1242,13 @@
       rows.push(`<tr class="row${dim?' dim':''}" data-name="${escAttr(item.name)}">
         <td class="name-cell">${escText(item.name)}<span class="type">${escText(item.type)}</span></td>
         <td><span class="tier-badge t${item.tier}">T${item.tier}</span></td>
-        <td>${escText(item.segment)}</td>
+        <td>${escText(GROUP_LABEL[item.segment_group])}<span class="sub-cell">${escText(item.segment)}</span></td>
         <td class="price-cell">${escText(item.priceLabel)}<span class="model">${escText(item.pricing.model)}</span></td>
         <td>${depthDots(item.feature_depth)}</td>
+        <td>${item.segment_fit}/3</td>
         <td>${escText(item.gtm)}</td>
       </tr>
-      <tr class="detail-row" data-for="${escAttr(item.name)}" style="display:none;"><td colspan="6">${detailHtml(item)}</td></tr>`);
+      <tr class="detail-row" data-for="${escAttr(item.name)}" style="display:none;"><td colspan="7">${detailHtml(item)}</td></tr>`);
     });
     body.innerHTML = rows.join('');
     document.getElementById('empty-note').style.display = visibleCount===0 ? 'block' : 'none';
@@ -745,7 +1269,10 @@
     const gaps = (item.gaps||[]).map(g=>`<li class="gap-item">${escText(g)}</li>`).join('');
     const diffs = item.differentiators_vs_uhire ? `<li class="diff-item">${escText(item.differentiators_vs_uhire)}</li>` : '';
     const feats = item.features.map(f=>FEATURE_LABEL[f]||f).join(' · ');
-    const srcs = (item.sources||[]).map(u=>`<a class="src-link" href="${escAttr(u)}" target="_blank" rel="noopener">${escText(new URL(u).hostname)}</a>`).join(' · ');
+    const link = (u, text) => `<a class="src-link" href="${escAttr(u)}" target="_blank" rel="noopener">${escText(text)}</a>`;
+    const short = u => { const x = new URL(u); const tail = x.pathname.split('/').filter(Boolean).pop(); return x.hostname.replace(/^www\./,'') + (tail ? ' /' + (tail.length > 34 ? tail.slice(0,34)+'…' : tail) : ''); };
+    const srcs = (item.sources||[]).map(u=>link(u, short(u))).join(' · ');
+    const fsrc = Object.keys(item.feature_sources||{}).map(f=>link(item.feature_sources[f], FEATURE_LABEL[f]||f)).join(' · ');
     return `<div class="detail-grid">
       <div>
         <h4>Covers</h4>
@@ -758,7 +1285,8 @@
         <ul>${gaps}${diffs}</ul>
       </div>
     </div>
-    <div class="srcs">Sources: ${srcs} — checked ${escText(item.pricing_checked)}</div>`;
+    ${fsrc ? `<div class="srcs">Feature evidence: ${fsrc}</div>` : ''}
+    <div class="srcs">Sources: ${srcs} — pricing checked ${escText(item.pricing_checked)}</div>`;
   }
 
   function openDetail(name){

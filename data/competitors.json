@@ -1,19 +1,31 @@
 {
   "as_of": "2026-12-01",
+  "rubrics": {
+    "feature_depth": "Integer 0-5: how many of these five appear in a player's \"features\": sourcing, screening, interview-scheduling, reporting, client-portal. \"ai\" and \"bd-crm\" do not count. A tag counts even if it is limited to a higher or quote-only tier (see pricing notes and gaps). A missing tag means not found on the pages checked, not proven absent.",
+    "segment_fit": "Integer 0-3, fit to specialist search, judged from the recorded public positioning: 3 = headline positioning explicitly names executive/specialist search or search firms (an industry-menu entry alone does not count); 2 = targets agencies/headhunters generally; 1 = serves staffing/RPO among mainly other audiences; 0 = not aimed at external recruiters. This is an analyst judgement, not a vendor-published score."
+  },
+  "absence_note": "Feature tags and gaps come from a limited set of public pages. A missing tag or a \"not found\" gap does not prove the product lacks the feature.",
   "uhire": {
     "name": "Uhire portal (internal, unpriced)",
     "segment": "specialist search / boutique agency",
-    "feature_depth": 5,
-    "features": ["sourcing", "screening", "interview-scheduling", "reporting", "bd-crm"],
+    "feature_depth": 4,
+    "features": [
+      "sourcing",
+      "screening",
+      "interview-scheduling",
+      "reporting",
+      "bd-crm"
+    ],
     "notes": "No external client-facing portal yet (client tracker is email-based, confirmed via Oracle Recruiting Cloud for one client outside the portal). Pricing not yet determined — this is the open question the benchmark feeds.",
     "differentiators": [
-      "BD Prospects module: an internal sales CRM for the agency's own pipeline (prospecting, temperature, auto-cool, follow-up rhythm) — no Tier 1–3 competitor offers this for the agency's own business development",
-      "WhatsApp-native candidate journey: slot offers, reminders, nudges, auto-replies, all via Meta Cloud API (candidate automation currently off/test-only, staff chat live)",
-      "Telegram escalation ladders with named recipients and timed tiers (30 min, 60 min, 4h) for screening, slot offers, and interviews",
-      "Submission-credit logic (first-sharer gets credit, following 30-day window) — a dispute-resolution mechanic none of the researched competitors describe",
-      "Daily/weekly automated reporting emails (per-recruiter, per-team, org-wide) rather than a self-serve dashboard only"
+      "BD Prospects module with temperature, auto-cool and follow-up rhythm rules for the agency's own business development. A sales/BD CRM as such is not unique (advertised by Recruit CRM, Recruiterflow, Bullhorn on higher tiers, Manatal, iSmartRecruit and Ceipal); the auto-cool mechanic was not found on the public pages checked.",
+      "WhatsApp candidate journey (slot offers, reminders, nudges, auto-replies) via Meta Cloud API; candidate automation is currently off/test-only, staff chat is live. WhatsApp itself is not unique (e.g. Recruit CRM, Zwayam, iSmartRecruit mention it); the same end-to-end journey was not found on the public pages checked.",
+      "Telegram escalation ladders with named recipients and timed tiers (30 min, 60 min, 4h) for screening, slot offers and interviews: not found on the public pages checked.",
+      "Submission-credit logic (first sharer gets credit, following 30-day window): not found on the public pages checked for these 15 players. Candidate-ownership windows do exist elsewhere in recruiting (e.g. recruiter marketplaces), so the concept is not new.",
+      "Daily/weekly reporting emails (per recruiter, per team, org-wide). Treat as parity or a convenience, not a moat: Darwinbox advertises emailed dashboard reports and Manatal lists a weekly account summary."
     ],
-    "source": "Uhire x IIM Indore Data Pack, 20 Nov 2026 (internal, NDA)"
+    "source": "Uhire x IIM Indore Data Pack, 20 Nov 2026 (internal, NDA)",
+    "segment_fit": 3
   },
   "competitors": [
     {
@@ -23,12 +35,43 @@
       "segment": "agency / executive search",
       "website": "recruitcrm.io",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat tiered", "range_usd": [95, 215], "notes": "Pro $95, Business $135, Enterprise $215 per user/month; credit pool per tier for AI features; 30-day free trial"},
+      "pricing": {
+        "model": "per-seat tiered",
+        "range_usd": [
+          95,
+          215
+        ],
+        "notes": "Pro $95, Business $135, Enterprise $215 per user/month on the pricing page; the page has a monthly/annual toggle and the billing period of these figures was not confirmed. Monthly credit pool per tier for several AI, WhatsApp and automation features; 30-day free trial",
+        "basis": "per-seat"
+      },
       "feature_depth": 5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "client-portal", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "self-serve trial + sales-assisted",
-      "gaps": ["Users report missing/limited features at lower tiers (G2)", "AI/credit-based features add cost complexity as usage scales", "No agency-side BD/sales-prospecting CRM distinct from candidate CRM"],
-      "sources": ["https://recruitcrm.io/pricing", "https://www.g2.com/products/recruit-crm-ats/reviews"]
+      "gaps": [
+        "Users report missing/limited features at lower tiers (G2; not re-verified)",
+        "AI, WhatsApp and other credit-based features add cost complexity as usage scales",
+        "Pricing page ties contractor and client portals to Timesheets; a separate Hiring Manager Portal (feedback and job intake) is listed from Pro"
+      ],
+      "sources": [
+        "https://recruitcrm.io/pricing/",
+        "https://help.recruitcrm.io/en/articles/4453907-deals-pipeline",
+        "https://recruitcrm.io/",
+        "https://www.g2.com/products/recruit-crm-ats/reviews"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 3,
+      "feature_sources": {
+        "bd-crm": "https://help.recruitcrm.io/en/articles/4453907-deals-pipeline",
+        "client-portal": "https://recruitcrm.io/pricing/"
+      }
     },
     {
       "name": "Recruiterflow",
@@ -37,12 +80,44 @@
       "segment": "agency / search firms",
       "website": "recruiterflow.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat + quote tier", "range_usd": [119, 149], "notes": "Platform plan listed at both $119 and $149/user/month on the same page (unresolved conflict); AIRA (AI) plan is quote-only; no free trial, demo only"},
-      "feature_depth": 4,
-      "features": ["sourcing", "screening", "reporting", "ai"],
+      "pricing": {
+        "model": "per-seat + quote tier",
+        "range_usd": [
+          119,
+          149
+        ],
+        "notes": "Pricing page shows Platform plan at $149/user/month in its visible text and says \"starts at $119/user/month\" in its page description, with a Monthly/Annually toggle; likely billing-period difference, not confirmed. AIRA (AI) plan is quote-only; demo-led",
+        "basis": "per-seat"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "demo-led, no self-serve trial",
-      "gaps": ["Interview scheduling not described as a standalone feature on the pricing page", "No explicit client-facing portal (only client access control)", "Browser-extension reliability complaints (G2)", "No WhatsApp or Naukri integration mentioned"],
-      "sources": ["https://recruiterflow.com/pricing", "https://www.g2.com/products/recruiterflow/reviews_and_filters"]
+      "gaps": [
+        "AI agents sit in the quote-only AIRA plan",
+        "Browser-extension reliability complaints (G2; not re-verified)",
+        "WhatsApp and Naukri integration not found on the public pages checked"
+      ],
+      "sources": [
+        "https://recruiterflow.com/pricing",
+        "https://recruiterflow.com/crm",
+        "https://help.recruiterflow.com/en/articles/3753311-how-to-schedule-an-event-with-the-candidate",
+        "https://www.g2.com/products/recruiterflow/reviews_and_filters"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 3,
+      "feature_sources": {
+        "bd-crm": "https://recruiterflow.com/crm",
+        "client-portal": "https://recruiterflow.com/crm",
+        "interview-scheduling": "https://help.recruiterflow.com/en/articles/3753311-how-to-schedule-an-event-with-the-candidate"
+      }
     },
     {
       "name": "Ceipal",
@@ -51,12 +126,37 @@
       "segment": "staffing firms (IT, healthcare) / GCCs / enterprise",
       "website": "ceipal.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published; self-guided product tour instead of a trial"},
-      "feature_depth": 4.5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing found; the previously cited /pricing/ URL now redirects to the homepage. Self-guided product tour offered",
+        "basis": "quote-only"
+      },
+      "feature_depth": 4,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "sales-led (book a demo)",
-      "gaps": ["No published pricing makes self-serve comparison impossible", "Client portal story is unclear — closest is Procurewise VMS for vendor management, not a lightweight client view", "Positioned for IT/healthcare staffing and GCCs, not boutique specialist search"],
-      "sources": ["https://www.ceipal.com/pricing/"]
+      "gaps": [
+        "No published pricing makes self-serve comparison impossible",
+        "Lightweight client-facing portal not found on the public pages checked; Procurewise VMS covers vendor management",
+        "Positioned across staffing (IT, healthcare), enterprise recruiting and GCCs, not specifically boutique specialist search"
+      ],
+      "sources": [
+        "https://www.ceipal.com/",
+        "https://explore.ceipal.com/",
+        "https://www.ceipal.com/staffing-agency-software/applicant-tracking-system"
+      ],
+      "segment_group": "staffing",
+      "segment_fit": 1,
+      "feature_sources": {
+        "bd-crm": "https://explore.ceipal.com/"
+      }
     },
     {
       "name": "Bullhorn",
@@ -65,12 +165,41 @@
       "segment": "staffing agencies, small to enterprise",
       "website": "bullhorn.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat tiered + quote at higher tiers", "range_usd": [99, 165], "notes": "Starter $99, Core $165/user/month published; Pro, Max, Front Office and Recruitment Cloud editions are quote-only"},
+      "pricing": {
+        "model": "per-seat tiered + quote at higher tiers",
+        "range_usd": [
+          99,
+          165
+        ],
+        "notes": "Starter $99, Core $165/user/month published; Pro, Max, Front Office and Recruitment Cloud editions are quote-only. Starter/Core list client management; \"Recruitment CRM (sales pipeline)\" is listed from Pro (small agencies) and Front Office Growth (larger firms), both quote-only, so the published prices do not include it",
+        "basis": "per-seat"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "self-serve entry tiers + sales-led enterprise",
-      "gaps": ["No client-facing portal described at any tier", "Heavily cited complaints: slow loading/performance (126 reviews) and a steep learning curve (72 reviews) on G2", "Interview scheduling locked to higher (Front Office Enterprise / Max) tiers"],
-      "sources": ["https://www.bullhorn.com/pricing/", "https://www.g2.com/products/bullhorn-ats/details"]
+      "gaps": [
+        "Native client-review portal not found on the public pages checked (a candidate self-service portal is listed)",
+        "Sales pipeline is listed only on quote-only editions",
+        "Heavily cited complaints: slow loading/performance and a steep learning curve (G2; counts of 126 and 72 reviews not re-verified)",
+        "Pricing page lists interview scheduling only on Max and Front Office Enterprise (and editions that include it)"
+      ],
+      "sources": [
+        "https://www.bullhorn.com/pricing/",
+        "https://www.bullhorn.com/products/applicant-tracking-crm/",
+        "https://www.g2.com/products/bullhorn-ats/details"
+      ],
+      "segment_group": "staffing",
+      "segment_fit": 2,
+      "feature_sources": {
+        "bd-crm": "https://www.bullhorn.com/pricing/"
+      }
     },
     {
       "name": "Manatal",
@@ -79,26 +208,89 @@
       "segment": "agencies, headhunters, SMB/startup HR teams",
       "website": "manatal.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "per-seat tiered, with job/candidate caps on entry tier", "range_usd": [15, 59], "notes": "Professional $15-19, Enterprise $35-39, Enterprise Plus $55-59/user/month (annual/monthly); 14-day free trial"},
-      "feature_depth": 4,
-      "features": ["sourcing", "screening", "reporting", "ai"],
+      "pricing": {
+        "model": "per-seat tiered, with job/candidate caps on entry tier",
+        "range_usd": [
+          15,
+          59
+        ],
+        "notes": "Professional $15 annual / $19 monthly, Enterprise $35 / $39, Enterprise Plus $55 / $59 per user/month; 14-day free trial. Recruitment CRM stated as included in all plans; custom-branded guest portal is an add-on",
+        "basis": "per-seat"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "self-serve, no credit card for trial",
-      "gaps": ["Candidate portal and open API locked to the top (Enterprise Plus) tier", "Professional tier caps jobs (15) and candidates (10,000), unusual for a lowest tier", "Interview scheduling is described only in passing (calendar integration)"],
-      "sources": ["https://www.manatal.com/pricing"]
+      "gaps": [
+        "Candidate portal and open API listed at the top published (Enterprise Plus) tier",
+        "Professional tier caps jobs (15) and candidates (10,000)",
+        "Custom branding of the client Guest Portal is an add-on"
+      ],
+      "sources": [
+        "https://www.manatal.com/pricing",
+        "https://www.manatal.com/features/recruitment-crm",
+        "https://www.manatal.com/integrations/microsoft-365"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 2,
+      "feature_sources": {
+        "bd-crm": "https://www.manatal.com/features/recruitment-crm",
+        "client-portal": "https://www.manatal.com/features/recruitment-crm",
+        "interview-scheduling": "https://www.manatal.com/integrations/microsoft-365"
+      }
     },
     {
       "name": "iSmartRecruit",
       "tier": 1,
       "type": "AI recruitment software",
-      "segment": "search firms, TA teams",
+      "segment": "executive search firms, agencies, in-house TA teams",
       "website": "ismartrecruit.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing shown publicly; demo-led"},
-      "feature_depth": 2,
-      "features": ["ai", "reporting"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No prices published (pricing page shows \"$XX\" placeholders and asks for a quote); demo-led",
+        "basis": "quote-only"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai",
+        "bd-crm"
+      ],
       "gtm": "sales-led (free demo + maturity assessment)",
-      "gaps": ["Sourcing, screening, interview scheduling and client portal are not named as discrete features on the public page — unusually thin public information for a Tier 1 comparable", "On-premise option suggests a more traditional/enterprise sales motion than a self-serve SaaS tool"],
-      "sources": ["https://www.ismartrecruit.com/pricing"]
+      "gaps": [
+        "No published pricing",
+        "BD evidence is \"Lead (sales) Management\", revenue tracking and business-development activity tracking; a staged deal pipeline was not found on the public pages checked",
+        "On-premise option offered alongside SaaS"
+      ],
+      "sources": [
+        "https://www.ismartrecruit.com/best-talent-acquisition-software-pricing",
+        "https://www.ismartrecruit.com/",
+        "https://www.ismartrecruit.com/features",
+        "https://www.ismartrecruit.com/recruiting-crm-software",
+        "https://www.ismartrecruit.com/executive-search-software"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 3,
+      "feature_sources": {
+        "bd-crm": "https://www.ismartrecruit.com/features",
+        "client-portal": "https://www.ismartrecruit.com/features",
+        "sourcing": "https://www.ismartrecruit.com/features",
+        "screening": "https://www.ismartrecruit.com/features",
+        "interview-scheduling": "https://www.ismartrecruit.com/features"
+      }
     },
     {
       "name": "Zoho Recruit",
@@ -107,12 +299,43 @@
       "segment": "agencies and in-house corporate teams (two editions)",
       "website": "zoho.com/recruit",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "freemium + per-recruiter tiered", "range_usd": [0, 30], "notes": "Free tier (1 active job/recruiter); Standard ~$30/recruiter/month (third-party source); Enterprise price not published on the corporate pricing page; 15-day free trial of Enterprise features"},
+      "pricing": {
+        "model": "freemium + per-recruiter tiered",
+        "range_usd": [
+          0,
+          90
+        ],
+        "notes": "Staffing Agency edition per Zoho's help centre: Free $0, Standard $30, Professional $60, Enterprise $90 per recruiter/month (billing period not stated there). Third-party sources give $25 / $50 / $75 billed annually (not verified on a Zoho page). The client portal requires Enterprise in the Staffing Agency edition (10 portal users included, $6 per extra user/month). Corporate HR edition (Free, Standard, Enterprise) prices load by script on the pricing page and were not verified. 15-day trial of Enterprise features",
+        "basis": "per-seat"
+      },
       "feature_depth": 5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "client-portal", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai"
+      ],
       "gtm": "self-serve freemium, broad tier ladder",
-      "gaps": ["Candidate & Staffing Portals are Enterprise-only; Vendor Portal is a paid add-on", "AI matching and automation also gated to Enterprise", "Positioned as a general ATS, not specialist-search-specific"],
-      "sources": ["https://www.zoho.com/recruit/pricing.html"]
+      "gaps": [
+        "Client portal is Enterprise-only (Staffing Agency edition); Vendor Portal is a paid add-on",
+        "AI candidate matching and recruitment automation are listed under Enterprise on the corporate pricing page",
+        "Agency BD deal pipeline not found on the public pages checked inside Recruit; Zoho's own docs route deals through Zoho CRM, a separate product",
+        "Positioned as a general ATS, not specialist-search-specific"
+      ],
+      "sources": [
+        "https://www.zoho.com/recruit/pricing.html",
+        "https://help.zoho.com/portal/en/kb/recruit/zoho-recruit-fundamentals/zoho-recruit-editions/articles/staffing-edition-plans",
+        "https://help.zoho.com/portal/en/kb/recruit/self-service-portal/client-portal/articles/client-portal-overview",
+        "https://www.zoho.com/recruit/staffing-agency-software.html",
+        "https://help.zoho.com/portal/en/kb/recruit/integrations/zoho-apps/zoho-crm/articles/overview-crm-integration"
+      ],
+      "segment_group": "agency-search",
+      "segment_fit": 2,
+      "feature_sources": {
+        "client-portal": "https://help.zoho.com/portal/en/kb/recruit/self-service-portal/client-portal/articles/client-portal-overview"
+      }
     },
     {
       "name": "TurboHire",
@@ -121,12 +344,28 @@
       "segment": "enterprises, high-volume hiring (field, campus, blue/grey-collar)",
       "website": "turbohire.co",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published; \"no credit card required\" demo signup; claims 2-week setup"},
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing published; \"no credit card required\" demo signup; claims 2-week setup",
+        "basis": "quote-only"
+      },
       "feature_depth": 2,
-      "features": ["screening", "interview-scheduling"],
+      "features": [
+        "screening",
+        "interview-scheduling"
+      ],
       "gtm": "sales-led, demo signup",
-      "gaps": ["Sourcing, WhatsApp and Naukri integration not mentioned on the public page", "Built for high-volume/blue-collar enterprise hiring, not boutique specialist search"],
-      "sources": ["https://turbohire.co/"]
+      "gaps": [
+        "Sourcing, reporting and client portal were not confirmed on pages opened; the site refused automated fetches on re-check, so these tags may understate it",
+        "WhatsApp and Naukri connections appear in search summaries but were not verified on an opened page",
+        "Positioned for high-volume/blue-collar enterprise hiring, not boutique specialist search"
+      ],
+      "sources": [
+        "https://turbohire.co/"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0
     },
     {
       "name": "TalentRecruit",
@@ -135,12 +374,30 @@
       "segment": "large enterprises, staffing/RPO firms",
       "website": "talentrecruit.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing shown; demo-led"},
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing shown; demo-led",
+        "basis": "quote-only"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
       "gtm": "sales-led, enterprise accounts (cites Royal Enfield, Mitsubishi as clients)",
-      "gaps": ["No client-facing portal for external agencies/candidates described", "Vendor-reported outcome claims (60% faster time-to-hire etc.) are unverified"],
-      "sources": ["https://www.talentrecruit.com/"]
+      "gaps": [
+        "Client-facing portal and agency BD CRM not found on the public pages checked",
+        "Vendor-reported outcome claims (60% faster time-to-hire etc.) are unverified"
+      ],
+      "sources": [
+        "https://www.talentrecruit.com/"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 1
     },
     {
       "name": "Zwayam",
@@ -149,13 +406,31 @@
       "segment": "enterprise hiring teams (SMB to 5000+ demo form options)",
       "website": "zwayam.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing shown; demo-led"},
-      "feature_depth": 3.5,
-      "features": ["sourcing", "screening", "reporting", "ai"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing shown; demo-led",
+        "basis": "quote-only"
+      },
+      "feature_depth": 3,
+      "features": [
+        "sourcing",
+        "screening",
+        "reporting",
+        "ai"
+      ],
       "gtm": "sales-led demo",
-      "gaps": ["Interview scheduling not clearly described beyond an AI-led first interview", "No client portal mentioned"],
-      "differentiators_vs_uhire": "Has Naukri Resdex integration and native WhatsApp candidate updates — the one Tier 2 player with both of the India-specific integrations Uhire's own portal relies on",
-      "sources": ["https://www.zwayam.com/"]
+      "gaps": [
+        "Interview scheduling not found on the public pages checked (AI-led first interview and video interview are described)",
+        "Client portal not found on the public pages checked"
+      ],
+      "differentiators_vs_uhire": "Advertises Naukri Resdex integration and WhatsApp candidate updates, both India-specific integrations relevant to Uhire's portal (not checked for exclusivity across other players)",
+      "sources": [
+        "https://www.zwayam.com/",
+        "https://www.zwayam.com/zwayam-hire"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0
     },
     {
       "name": "Naukri RMS",
@@ -164,12 +439,30 @@
       "segment": "businesses of all sizes, India-only",
       "website": "naukri.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published; \"contact for pricing\" across review sites"},
-      "feature_depth": 2.5,
-      "features": ["interview-scheduling", "reporting"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing found; third-party listings indicate quote-based",
+        "basis": "quote-only"
+      },
+      "feature_depth": 2,
+      "features": [
+        "interview-scheduling",
+        "reporting"
+      ],
       "gtm": "sales-led, India-only availability",
-      "gaps": ["Reviews cite no built-in video interview/messaging (G2/Capterra)", "No international reach (reviewer complaint)", "No WhatsApp integration described despite being an Info Edge product"],
-      "sources": ["https://www.capterra.in/reviews/169303/naukri-rms", "https://www.capterra.ie/reviews/169303/naukri-rms"]
+      "gaps": [
+        "Third-party listings also describe sourcing and resume parsing; not scored because no vendor page could be checked",
+        "Reviews cite no built-in video interview/messaging and India-only reach (Capterra; not re-verified, site refused automated fetch)",
+        "WhatsApp integration not found on the public pages checked"
+      ],
+      "sources": [
+        "https://www.capterra.in/reviews/169303/naukri-rms",
+        "https://www.capterra.ie/reviews/169303/naukri-rms",
+        "https://www.softwaresuggest.com/naukri-rms"
+      ],
+      "segment_group": "in-house-smb",
+      "segment_fit": 0
     },
     {
       "name": "Pitch N Hire",
@@ -178,12 +471,40 @@
       "segment": "startups, SMEs, staffing agencies, GCC hiring in India",
       "website": "pitchnhire.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "freemium + per-seat tiered (INR)", "range_usd": [0, 12], "notes": "Free (1 user), Startup ₹500/user/mo (~$6), Pro ₹1000/user/mo (~$12), Enterprise on quote; separate HRMS+Payroll product priced by headcount"},
-      "feature_depth": 3.5,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "pricing": {
+        "model": "freemium + per-seat tiered (INR)",
+        "range_usd": [
+          0,
+          12
+        ],
+        "notes": "ATS list prices: Free (1 user), Startup ₹500/user/mo (~$6, up to 5 users), Pro ₹1000/user/mo (~$12, up to 10 users), annual billing saves 15%, taxes/credits extra. Enterprise (quote) is where client portals and submission workflows are listed, so the published range does not include the client portal; separate HRMS+Payroll product priced by headcount",
+        "basis": "per-seat"
+      },
+      "feature_depth": 5,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "client-portal",
+        "ai"
+      ],
       "gtm": "self-serve freemium, India-priced",
-      "gaps": ["Vendor/agency management gated to Pro and Enterprise", "No LinkedIn job listing on the free tier", "Reporting is \"basic\" below Pro"],
-      "sources": ["https://pitchnhire.com/pricing"]
+      "gaps": [
+        "Client portals and submission workflows are listed on the quote-only Enterprise tier",
+        "Vendor management is gated to Pro and Enterprise",
+        "No LinkedIn job listing on the free tier",
+        "Agency BD sales pipeline not found on the public pages checked"
+      ],
+      "sources": [
+        "https://www.pitchnhire.com/pricing",
+        "https://www.pitchnhire.com/"
+      ],
+      "segment_group": "in-house-smb",
+      "segment_fit": 1,
+      "feature_sources": {
+        "client-portal": "https://www.pitchnhire.com/pricing"
+      }
     },
     {
       "name": "Keka (Keka Hire)",
@@ -192,12 +513,37 @@
       "segment": "SMBs to enterprises, India-first, in-house HR teams",
       "website": "keka.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "flat module fee + bundled HR per-employee pricing", "range_usd": [36, null], "notes": "Keka Hire Advanced ~₹2,999/month flat; HR & Payroll platform priced separately per employee ($96-$192/month up to 100 employees); a competitor's teardown claims an effective ~₹9,000/month base plus ₹1,500-2,500/recruiter — flagged as a rival's framing, not Keka's own published number"},
+      "pricing": {
+        "model": "flat module fee (billing unit disputed) + separately priced HR platform",
+        "range_usd": [
+          36,
+          null
+        ],
+        "notes": "UNVERIFIED: keka.com lists Hire Pro and Advanced plans but shows no prices. Recorded as a flat module fee of ~₹2,999/month (~$36), matched by one third-party listing that does not state the billing unit; other third parties (HROne, a competing HR vendor; Preqin) give Pro ₹1,500 / Advanced ₹2,500, which HROne describes as per recruiter. Do not quote without a Keka quote. HR platform per third parties: a base monthly fee by plan covering up to 100 employees, plus a charge for each additional employee (not a pure per-employee price). An earlier $96-$192/month figure for up to 100 employees was not re-verified",
+        "basis": "flat-monthly"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
-      "gtm": "bundled into HR suite; hiring module requires buying the core HR platform",
-      "gaps": ["No external client-facing portal — built for in-house HR, not agencies placing candidates with clients", "Requires the full HCM platform purchase before the hiring module is usable"],
-      "sources": ["https://keka.com/hire", "https://www.capterra.ca/software/149253/keka"]
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
+      "gtm": "sold as part of the HR suite; free trial and sales-assisted",
+      "gaps": [
+        "External client-facing portal not found on the public pages checked; positioned for in-house HR, not agencies placing candidates with clients",
+        "Sold as part of the Keka HR platform; whether Hire can be bought alone was not confirmed"
+      ],
+      "sources": [
+        "https://www.keka.com/hiring-software",
+        "https://www.keka.com/pricing",
+        "https://www.bestsoftware.co.in/productDetails/keka-hire/",
+        "https://hrone.cloud/blog/keka-pricing-india/",
+        "https://www.capterra.ca/software/149253/keka"
+      ],
+      "segment_group": "in-house-smb",
+      "segment_fit": 0
     },
     {
       "name": "Darwinbox",
@@ -206,12 +552,31 @@
       "segment": "enterprises with 500+ employees",
       "website": "darwinbox.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only, per-employee-per-month, module-based", "range_usd": null, "notes": "No published pricing; cost driven by employee count and module selection (core HR, payroll, performance, recruitment each add to the quote)"},
+      "pricing": {
+        "model": "quote-only, per-employee-per-month, module-based",
+        "range_usd": null,
+        "notes": "No published pricing; cost driven by employee count and module selection (core HR, payroll, performance, recruitment each add to the quote)",
+        "basis": "quote-only"
+      },
       "feature_depth": 4,
-      "features": ["sourcing", "screening", "interview-scheduling", "reporting", "ai"],
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
       "gtm": "enterprise sales-led only, no free trial",
-      "gaps": ["No external client/agency portal — enterprise in-house TA tool, not built for placing candidates with external clients", "Opaque, quote-only pricing is itself a frequently cited weakness versus transparent point solutions"],
-      "sources": ["https://explore.darwinbox.com/lp/recruitment"]
+      "gaps": [
+        "External client/agency portal not found on the public pages checked; positioned as an in-house enterprise TA tool",
+        "No published pricing"
+      ],
+      "sources": [
+        "https://explore.darwinbox.com/lp/recruitment",
+        "https://darwinbox.com/products/recruitment"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0
     },
     {
       "name": "PeopleStrong",
@@ -220,12 +585,37 @@
       "segment": "enterprises (500+ employees)",
       "website": "peoplestrong.com",
       "pricing_checked": "2026-12-01",
-      "pricing": {"model": "quote-only", "range_usd": null, "notes": "No pricing published on vendor-neutral sites; free trial reported by third parties but not confirmed on Peoplestrong's own site"},
-      "feature_depth": 2.5,
-      "features": ["sourcing", "reporting"],
+      "pricing": {
+        "model": "quote-only",
+        "range_usd": null,
+        "notes": "No pricing found; free trial reported by third parties but not confirmed on PeopleStrong's own site",
+        "basis": "quote-only"
+      },
+      "feature_depth": 4,
+      "features": [
+        "sourcing",
+        "screening",
+        "interview-scheduling",
+        "reporting",
+        "ai"
+      ],
       "gtm": "enterprise sales-led",
-      "gaps": ["Least documented of the Tier 3 set — public feature detail is thin relative to Keka and Darwinbox", "No client-facing portal or agency-specific features found"],
-      "sources": ["https://sourceforge.net/software/product/PeopleStrong/"]
+      "gaps": [
+        "Client-facing portal and agency-specific features not found on the public pages checked",
+        "Positioned for enterprise in-house hiring"
+      ],
+      "sources": [
+        "https://www.peoplestrong.com/recruitment-software/",
+        "https://www.peoplestrong.com/",
+        "https://sourceforge.net/software/product/PeopleStrong/"
+      ],
+      "segment_group": "in-house-enterprise",
+      "segment_fit": 0,
+      "feature_sources": {
+        "screening": "https://www.peoplestrong.com/recruitment-software/",
+        "interview-scheduling": "https://www.peoplestrong.com/recruitment-software/",
+        "sourcing": "https://www.peoplestrong.com/recruitment-software/"
+      }
     }
   ]
 }
