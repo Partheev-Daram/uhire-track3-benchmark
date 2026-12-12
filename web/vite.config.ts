@@ -19,6 +19,8 @@ const csp = (): Plugin => ({
 });
 
 export default defineConfig({
+  // GitHub Pages serves this project from /uhire-track3-benchmark/ rather than /.
+  base: process.env.GITHUB_ACTIONS ? '/uhire-track3-benchmark/' : '/',
   plugins: [react(), csp()],
   server: {
     host: '127.0.0.1',
